@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diligence Touch - Computer Course Booking</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body { font-family: Arial; background: #f7f7f7; padding: 20px; }
+h1 { text-align: center; margin-bottom: 20px; }
+form { max-width: 400px; margin:auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 0 10px #ccc; }
+input, select, button { width:100%; padding:10px; margin:8px 0; border-radius:5px; border:1px solid #ccc; }
+#confirmation { text-align:center; margin-top:20px; }
+a { color: blue; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<h1>Diligence Touch - Book Computer Course</h1>
+
+<form id="bookingForm">
+  <input type="text" id="name" placeholder="Your Name" required>
+  <input type="email" id="email" placeholder="Your Email" required>
+  <input type="tel" id="phone" placeholder="Your Phone" required>
+  <select id="course" required>
+    <option value="">Select Course</option>
+    <option value="Basic Computer">Basic Computer</option>
+    <option value="MS Office">MS Office</option>
+    <option value="Programming">Programming</option>
+    <option value="Graphic Design">Graphic Design</option>
+  </select>
+  <input type="date" id="date" required>
+  <button type="submit">Book Now</button>
+</form>
+
+<div id="confirmation">
+  <h2 id="msg"></h2>
+  <div id="qrcode"></div>
+  <p id="location"></p>
+</div>
+
+<script>
+const form = document.getElementById('bookingForm');
+const msg = document.getElementById('msg');
+const qrDiv = document.getElementById('qrcode');
+const locDiv = document.getElementById('location');
+
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+
+  // Booking data
+  const bookingData = {
+    id: 'BOOK'+Date.now(),
+    name: document.getElementById('name').value,
+    email: document.getElementById('email').value,
+    phone: document.getElementById('phone').value,
+    course: document.getElementById('course').value,
+    date: document.getElementById('date').value,
+    location: 'Not provided'
+  };
+
+  // Get user location
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function(position) {
+        bookingData.location = `https://www.google.com/maps?q=${position.coords.latitude},${position.coords.longitude}`;
+        showConfirmation(bookingData);
+      },
+      function(error) {
+        showConfirmation(bookingData);
+      }
+    );
+  } else {
+    showConfirmation(bookingData);
+  }
+
+  function showConfirmation(data){
+    qrDiv.innerHTML = '';
+    msg.innerText = `Booking Confirmed! ID: ${data.id}`;
+    new QRCode(qrDiv, { text: JSON.stringify(data), width:200, height:200 });
+    if(data.location !== 'Not provided') {
+      locDiv.innerHTML = `Your Location: <a href="${data.location}" target="_blank">View on Map</a>`;
+    }
+    form.reset();
+  }
+});
+</script>
+
+</body>
+</html>
